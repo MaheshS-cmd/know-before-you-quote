@@ -58,6 +58,7 @@ Know Before You Quote adds no new system and no calculations. It takes what Reve
 | Flow | 1 scheduled cloud flow: a trigger and 9 actions, no loops, branches or custom code |
 | Schedule | 15:00, 19:00 and 22:00, US Eastern time (Nassau) |
 | Data | 4 Excel tables in one workbook; 320 rooms, 5 room types, 5 comp hotels |
+| Who owns it | Revenue keeps the numbers; the front office and the duty manager use them |
 
 ## How it's built
 
