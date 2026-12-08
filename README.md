@@ -116,4 +116,8 @@ A four-week trial with the duty managers, compared with the four weeks before, u
 
 ---
 
-Part of a hospitality automation portfolio, all built on the same fictional resort. Project 1: [Every Change Confirmed](https://github.com/MaheshS-cmd/every-change-confirmed), closed-loop event change alerts built with n8n. Project 2: [Ask Once](https://github.com/MaheshS-cmd/ask-once), in-room guest requests built with Power Automate.
+**Hospitality automation portfolio:** three projects built on the same fictional resort, Halcyon Cay.
+
+1. [Every Change Confirmed](https://github.com/MaheshS-cmd/every-change-confirmed): closed-loop event change alerts, built with n8n
+2. [Ask Once](https://github.com/MaheshS-cmd/ask-once): in-room guest requests, built with Power Automate
+3. [Know Before You Quote](https://github.com/MaheshS-cmd/know-before-you-quote): tonight's rates and the comp set for the front office and duty manager, built with Power Automate *(this project)*
