@@ -1,0 +1,292 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "$authentication": {
+      "defaultValue": {},
+      "type": "SecureObject"
+    },
+    "$connections": {
+      "defaultValue": {},
+      "type": "Object"
+    }
+  },
+  "triggers": {
+    "Three_times_a_day": {
+      "recurrence": {
+        "frequency": "Day",
+        "interval": "1",
+        "startTime": "2026-12-08T04:30:00.000Z",
+        "timeZone": "Eastern Standard Time",
+        "schedule": {
+          "hours": [
+            "15",
+            "19",
+            "22"
+          ],
+          "minutes": [
+            0
+          ]
+        }
+      },
+      "evaluatedRecurrence": {
+        "frequency": "Day",
+        "interval": "1",
+        "startTime": "2026-12-08T04:30:00.000Z",
+        "timeZone": "Eastern Standard Time",
+        "schedule": {
+          "hours": [
+            "15",
+            "19",
+            "22"
+          ],
+          "minutes": [
+            0
+          ]
+        }
+      },
+      "type": "Recurrence"
+    }
+  },
+  "actions": {
+    "Get_tonight": {
+      "runAfter": {},
+      "metadata": {
+        "YOUR_FILE_ID": "/Tonights Rates/halcyon-cay-tonights-rates-data.xlsx",
+        "tableId": "Tonight"
+      },
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "source": "sites/YOUR_TENANT.sharepoint.com,YOUR_SITE_ID,YOUR_WEB_ID",
+          "drive": "YOUR_DOCUMENT_LIBRARY_ID",
+          "file": "YOUR_FILE_ID",
+          "table": "Tonight"
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness",
+          "operationId": "GetItems",
+          "connection": "shared_excelonlinebusiness-1"
+        },
+        "authentication": "@parameters('$authentication')"
+      }
+    },
+    "Get_rooms": {
+      "runAfter": {
+        "Get_tonight": [
+          "Succeeded"
+        ]
+      },
+      "metadata": {
+        "YOUR_FILE_ID": "/Tonights Rates/halcyon-cay-tonights-rates-data.xlsx",
+        "tableId": "OurRooms"
+      },
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "source": "sites/YOUR_TENANT.sharepoint.com,YOUR_SITE_ID,YOUR_WEB_ID",
+          "drive": "YOUR_DOCUMENT_LIBRARY_ID",
+          "file": "YOUR_FILE_ID",
+          "table": "OurRooms"
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness",
+          "operationId": "GetItems",
+          "connection": "shared_excelonlinebusiness-1"
+        },
+        "authentication": "@parameters('$authentication')"
+      }
+    },
+    "Get_comp_rates": {
+      "runAfter": {
+        "Get_rooms": [
+          "Succeeded"
+        ]
+      },
+      "metadata": {
+        "YOUR_FILE_ID": "/Tonights Rates/halcyon-cay-tonights-rates-data.xlsx",
+        "tableId": "CompRates"
+      },
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "source": "sites/YOUR_TENANT.sharepoint.com,YOUR_SITE_ID,YOUR_WEB_ID",
+          "drive": "YOUR_DOCUMENT_LIBRARY_ID",
+          "file": "YOUR_FILE_ID",
+          "table": "CompRates"
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness",
+          "operationId": "GetItems",
+          "connection": "shared_excelonlinebusiness-1"
+        },
+        "authentication": "@parameters('$authentication')"
+      }
+    },
+    "Get_comp_set": {
+      "runAfter": {
+        "Get_comp_rates": [
+          "Succeeded"
+        ]
+      },
+      "metadata": {
+        "YOUR_FILE_ID": "/Tonights Rates/halcyon-cay-tonights-rates-data.xlsx",
+        "tableId": "CompSet"
+      },
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "source": "sites/YOUR_TENANT.sharepoint.com,YOUR_SITE_ID,YOUR_WEB_ID",
+          "drive": "YOUR_DOCUMENT_LIBRARY_ID",
+          "file": "YOUR_FILE_ID",
+          "table": "CompSet"
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness",
+          "operationId": "GetItems",
+          "connection": "shared_excelonlinebusiness-1"
+        },
+        "authentication": "@parameters('$authentication')"
+      }
+    },
+    "Tonight_table": {
+      "runAfter": {
+        "Get_comp_set": [
+          "Succeeded"
+        ]
+      },
+      "type": "Table",
+      "inputs": {
+        "from": "@outputs('Get_tonight')?['body/value']",
+        "format": "HTML",
+        "columns": [
+          {
+            "header": "Tonight",
+            "value": "@item()?['Item']"
+          },
+          {
+            "header": "Details",
+            "value": "@item()?['Detail']"
+          }
+        ]
+      }
+    },
+    "Rooms_Table": {
+      "runAfter": {
+        "Tonight_table": [
+          "Succeeded"
+        ]
+      },
+      "type": "Table",
+      "inputs": {
+        "from": "@outputs('Get_rooms')?['body/value']",
+        "format": "HTML",
+        "columns": [
+          {
+            "header": "Room type",
+            "value": "@item()?['Room type']"
+          },
+          {
+            "header": "Left",
+            "value": "@item()?['Left']"
+          },
+          {
+            "header": "BAR",
+            "value": "@item()?['BAR']"
+          },
+          {
+            "header": "Lowest to accept",
+            "value": "@item()?['Lowest to accept']"
+          },
+          {
+            "header": "Upgrades into it",
+            "value": "@item()?['Upgrades into it']"
+          }
+        ]
+      }
+    },
+    "Comp_rates_table": {
+      "runAfter": {
+        "Rooms_Table": [
+          "Succeeded"
+        ]
+      },
+      "type": "Table",
+      "inputs": {
+        "from": "@outputs('Get_comp_rates')?['body/value']",
+        "format": "HTML",
+        "columns": [
+          {
+            "header": "Hotel",
+            "value": "@item()?['Hotel']"
+          },
+          {
+            "header": "Standard",
+            "value": "@item()?['Standard']"
+          },
+          {
+            "header": "Ocean view",
+            "value": "@item()?['Ocean view']"
+          },
+          {
+            "header": "Suite",
+            "value": "@item()?['Suite']"
+          }
+        ]
+      }
+    },
+    "Comp_set_table": {
+      "runAfter": {
+        "Comp_rates_table": [
+          "Succeeded"
+        ]
+      },
+      "type": "Table",
+      "inputs": {
+        "from": "@outputs('Get_comp_set')?['body/value']",
+        "format": "HTML",
+        "columns": [
+          {
+            "header": "Measure",
+            "value": "@item()?['Measure']"
+          },
+          {
+            "header": "Us",
+            "value": "@item()?['Us']"
+          },
+          {
+            "header": "Comp set",
+            "value": "@item()?['Comp set']"
+          },
+          {
+            "header": "Index",
+            "value": "@item()?['Index']"
+          }
+        ]
+      }
+    },
+    "Post_the_board": {
+      "runAfter": {
+        "Comp_set_table": [
+          "Succeeded"
+        ]
+      },
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "poster": "Flow bot",
+          "location": "Channel",
+          "body/recipient/groupId": "YOUR_TEAM_ID",
+          "body/recipient/channelId": "YOUR_TONIGHTS_RATES_CHANNEL_ID",
+          "body/messageBody": "<p class=\"editor-paragraph\"><b><strong class=\"editor-text-bold\">Tonight's rates ·</strong></b> @{convertFromUtc(utcNow(),'Eastern Standard Time','ddd d MMM, HH:mm')} <b><strong class=\"editor-text-bold\">Nassau time</strong></b><br><br>@{body('Tonight_table')}<br><b><strong class=\"editor-text-bold\">Our rooms · USD per night</strong></b><br><br>@{body('Rooms_Table')}<br><b><strong class=\"editor-text-bold\">Comp set tonight · public rates, shopped this morning</strong></b><br><br>@{body('Comp_rates_table')}<br><b><strong class=\"editor-text-bold\">Last week against the comp set · index 100 = fair share</strong></b><br><br>@{body('Comp_set_table')}</p><br>"
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+          "operationId": "PostMessageToConversation",
+          "connection": "shared_teams"
+        },
+        "authentication": "@parameters('$authentication')"
+      }
+    }
+  }
+}
